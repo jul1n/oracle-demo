@@ -1,0 +1,647 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>L'Oracle | Signaux Terrain EDF Commerce</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Phosphor Icons -->
+    <script src="https://unpkg.com/@phosphor-icons/web"></script>
+    <!-- Configuration Tailwind inspirée de la capture d'écran EDF -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        edf: {
+                            blue: '#003399', // Bleu principal intranet
+                            dark: '#001A70', // Bleu très foncé
+                            orange: '#F17105', // Orange actions
+                            green: '#68A542', // Vert recrutement/succès
+                            cyan: '#0082D5', // Bleu clair / cyan
+                            light: '#F4F6FB', // Fond global
+                        }
+                    },
+                    fontFamily: {
+                        sans: ['Inter', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        
+        /* Personnalisation des sliders */
+        input[type=range] {
+            -webkit-appearance: none;
+            width: 100%;
+            background: transparent;
+        }
+        input[type=range]::-webkit-slider-thumb {
+            -webkit-appearance: none;
+            height: 24px;
+            width: 24px;
+            border-radius: 50%;
+            background: #F17105; /* edf-orange */
+            cursor: pointer;
+            margin-top: -10px;
+            box-shadow: 0 2px 6px rgba(241, 113, 5, 0.4);
+            transition: transform 0.1s;
+        }
+        input[type=range]::-webkit-slider-thumb:hover {
+            transform: scale(1.1);
+        }
+        input[type=range]::-webkit-slider-runnable-track {
+            width: 100%;
+            height: 6px;
+            cursor: pointer;
+            background: #E5E7EB;
+            border-radius: 3px;
+        }
+
+        /* Personnalisation des radios boutons */
+        .radio-custom:checked + div {
+            border-color: #003399;
+            background-color: #F0F4FA;
+        }
+        .radio-custom:checked + div .radio-circle {
+            border-color: #003399;
+            background-color: #003399;
+        }
+        .radio-circle {
+            transition: all 0.2s;
+        }
+
+        /* Animation Toasts */
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+        .toast-enter {
+            animation: slideIn 0.3s cubic-bezier(0.4, 0, 0.2, 1) forwards;
+        }
+    </style>
+</head>
+<body class="bg-edf-light text-slate-800 h-screen overflow-hidden flex"><div role="note" style="position:fixed;bottom:0;left:0;right:0;z-index:9999;background:#fff2c6;color:#342900;padding:8px 16px;text-align:center;font:14px/1.4 system-ui;border-top:1px solid #d6bd62">Prototype de démonstration · données fictives · aucune connexion ni contribution réelle.</div>
+
+    <!-- SIDEBAR GAUCHE -->
+    <aside class="w-72 bg-edf-dark text-white flex flex-col hidden md:flex shadow-xl z-20">
+        <!-- Logo -->
+        <div class="p-6 flex items-center gap-3 border-b border-white/10 bg-edf-blue/50">
+            <div class="bg-white p-2 rounded-lg">
+                <i class="ph ph-compass text-2xl text-edf-blue font-bold"></i>
+            </div>
+            <div>
+                <h1 class="text-xl font-bold tracking-tight">L'Oracle</h1>
+                <p class="text-xs text-white/80 uppercase tracking-widest">Système Prédictif</p>
+            </div>
+        </div>
+
+        <!-- Profil Utilisateur -->
+        <div class="p-6 border-b border-white/10 bg-white/5">
+            <div class="flex items-center gap-4 mb-4">
+                <div class="w-12 h-12 rounded-full bg-slate-300 border-2 border-edf-orange overflow-hidden flex-shrink-0">
+                    <span aria-hidden="true" style="font-weight:700;color:#001A70">CD</span>
+                </div>
+                <div>
+                    <p class="text-sm text-white/60">Profil de démonstration</p>
+                    <p class="font-semibold text-sm">Camille Démo</p>
+                </div>
+            </div>
+            
+            <!-- WattCoins -->
+            <div class="bg-black/20 rounded-lg p-3 flex items-center justify-between mb-3">
+                <div class="flex items-center gap-2">
+                    <i class="ph-fill ph-lightning text-edf-orange text-lg"></i>
+                    <span class="font-medium text-sm">WattCoins</span>
+                </div>
+                <span class="font-bold text-lg" id="user-coins">1 450</span>
+            </div>
+
+            <!-- Niveaux / Gamification -->
+            <div>
+                <div class="flex justify-between text-xs text-white/80 mb-1 font-medium">
+                    <span>Éclaireur terrain</span>
+                    <span class="text-white/50">Veilleur confirmé</span>
+                </div>
+                <div class="w-full bg-black/30 rounded-full h-1.5 mb-2">
+                    <div class="bg-edf-orange h-1.5 rounded-full" style="width: 65%"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Navigation -->
+        <nav class="flex-1 p-4 space-y-1">
+            <a href="#" class="flex items-center gap-3 px-4 py-3 bg-edf-blue text-white rounded-lg font-medium transition-colors border border-white/10 shadow-sm">
+                <i class="ph ph-target text-xl text-edf-orange"></i>
+                Signaux ouverts
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-lg font-medium transition-colors">
+                <i class="ph ph-folder-notch text-xl"></i>
+                Mes contributions passées
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-lg font-medium transition-colors">
+                <i class="ph ph-users-three text-xl"></i>
+                Ateliers de décodage <span class="ml-auto bg-edf-orange text-white text-xs py-0.5 px-2 rounded-full">1</span>
+            </a>
+            <a href="#" class="flex items-center gap-3 px-4 py-3 text-white/70 hover:text-white hover:bg-white/5 rounded-lg font-medium transition-colors">
+                <i class="ph ph-medal text-xl"></i>
+                Reconnaissance collective
+            </a>
+            
+            <div class="px-4 py-2 mt-2">
+                <p class="text-[10px] text-white/40 leading-tight">
+                    Les contributions utiles sont valorisées collectivement, sans exposition individuelle ni classement nominatif.
+                </p>
+            </div>
+        </nav>
+
+        <!-- Sécurité Psychologique Badge -->
+        <div class="p-4 m-4 bg-edf-blue/30 rounded-lg border border-white/10 flex items-start gap-3">
+            <i class="ph-fill ph-shield-check text-edf-green text-xl flex-shrink-0 mt-0.5"></i>
+            <p class="text-xs text-white/80 leading-relaxed">
+                <strong class="text-white">Sécurité psychologique</strong><br>
+                Vos contributions sont anonymisées, agrégées et décorrélées de votre ligne managériale. Aucun usage RH ou disciplinaire. L’objectif est de comprendre les signaux terrain, pas d’évaluer les personnes.
+            </p>
+        </div>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <main class="flex-1 flex flex-col h-screen overflow-y-auto">
+        <!-- Topbar Mobile -->
+        <div class="md:hidden bg-edf-blue text-white p-4 flex items-center justify-between shadow-md z-10">
+            <div class="flex items-center gap-2">
+                <i class="ph ph-compass text-edf-orange text-2xl"></i>
+                <h1 class="font-bold">L'Oracle</h1>
+            </div>
+            <button class="text-2xl"><i class="ph ph-list"></i></button>
+        </div>
+
+        <div class="p-6 md:p-10 max-w-7xl mx-auto w-full space-y-8">
+            
+            <!-- SECTION NARRATIF (C4) -->
+            <div class="bg-white rounded-xl p-6 md:p-8 shadow-sm border border-slate-200 relative overflow-hidden">
+                <!-- Décoration inspirée des bandeaux intranet -->
+                <div class="absolute top-0 right-0 w-1/3 h-full bg-gradient-to-l from-edf-cyan/10 to-transparent pointer-events-none"></div>
+                <div class="absolute bottom-0 left-0 w-full h-1 bg-gradient-to-r from-edf-blue via-edf-cyan to-edf-green"></div>
+                
+                <div class="relative z-10 flex flex-col md:flex-row gap-6 items-center">
+                    <div class="w-16 h-16 bg-blue-50 text-edf-blue rounded-full flex items-center justify-center flex-shrink-0 border border-blue-100 shadow-sm">
+                        <i class="ph-fill ph-storefront text-3xl"></i>
+                    </div>
+                    <div>
+                        <h2 class="text-2xl font-bold text-edf-dark mb-2">Communauté Direction EDF Commerce</h2>
+                        <p class="text-slate-600 leading-relaxed max-w-3xl text-lg">
+                            Les reportings montrent souvent ce qui est déjà visible.<br>
+                            L’Oracle capte plus tôt <strong>les intuitions terrain</strong> sur les offres, les clients, les irritants et les signaux commerciaux faibles. Vos contributions sont anonymes, agrégées et protégées.
+                        </p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Titre Section Principale -->
+            <div class="flex items-end justify-between border-b border-slate-200 pb-4 mt-8">
+                <div>
+                    <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
+                        <i class="ph-bold ph-broadcast text-edf-orange"></i> Signaux ouverts
+                    </h3>
+                    <p class="text-slate-500 mt-1">3 sujets où l’intuition terrain peut éclairer la décision.</p>
+                </div>
+            </div>
+
+            <!-- GRILLE DES 3 QUESTIONS (C8) -->
+            <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                
+                <!-- Carte 1 : Compréhension client (0-100%) -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:border-edf-cyan/50 transition-colors">
+                    <div class="p-5 border-b border-slate-100 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-slate-600 rounded border border-slate-200 uppercase tracking-wider">OFFRES BtoC</span>
+                            <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
+                                <i class="ph ph-clock"></i> J-10
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-lg leading-snug mb-3">Quel pourcentage de clients risque de ne pas comprendre clairement la prochaine évolution tarifaire dans les 30 jours suivant son lancement ?</h4>
+                        <p class="text-sm text-slate-500 mb-5">Estimez le niveau d’incompréhension probable : objections récurrentes, demandes d’explication, contacts entrants ou irritants perçus par les conseillers.</p>
+                        
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5">
+                                <span>Consensus Actuel</span>
+                                <span class="text-edf-blue font-bold">38 %</span>
+                            </div>
+                            <div class="w-full bg-slate-200 rounded-full h-1.5">
+                                <div class="bg-edf-blue h-1.5 rounded-full" style="width: 38%"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5 bg-slate-50/80 border-t border-slate-100">
+                        <label class="block text-sm font-semibold text-slate-700 mb-3 flex justify-between">
+                            Votre niveau de conviction : <span id="val-q1" class="text-edf-orange">50 %</span>
+                        </label>
+                        <input type="range" min="0" max="100" value="50" class="mb-5" id="slider-q1" oninput="updateValueQ1(this.value)">
+                        
+                        <div class="flex items-center gap-3 mb-5 bg-white p-2 rounded border border-slate-200">
+                            <i class="ph-fill ph-lightning text-edf-orange text-xl"></i>
+                            <div class="flex-1">
+                                <span class="text-xs text-slate-500 block">Engager des WattCoins</span>
+                            </div>
+                            <input type="number" value="10" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q1">
+                        </div>
+
+                        <button onclick="submitPrediction(this, 'q1', 'slider')" class="w-full py-3 bg-edf-blue text-white rounded-lg font-semibold hover:bg-edf-dark transition-colors flex justify-center items-center gap-2">
+                            Partager mon signal <i class="ph-bold ph-paper-plane-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carte 2 : Parcours client (-6 à +6 min) -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:border-edf-cyan/50 transition-colors">
+                    <div class="p-5 border-b border-slate-100 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-slate-600 rounded border border-slate-200 uppercase tracking-wider">PARCOURS CLIENT</span>
+                            <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
+                                <i class="ph ph-clock"></i> J-7
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-lg leading-snug mb-3">Quel sera l’impact du nouveau parcours de souscription en ligne sur le temps moyen d’assistance client ?</h4>
+                        <p class="text-sm text-slate-500 mb-5">Le parcours semble plus fluide, mais certains irritants peuvent rester invisibles avant le déploiement.</p>
+                        
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100">
+                            <div class="flex justify-between text-xs font-medium text-slate-500 mb-1.5">
+                                <span>Consensus Actuel</span>
+                                <span class="text-edf-green font-bold">-2 min</span>
+                            </div>
+                            <!-- Représentation d'une jauge centée sur 0 -->
+                            <div class="relative w-full bg-slate-200 rounded-full h-1.5 flex items-center">
+                                <div class="absolute left-1/2 w-0.5 h-3 bg-slate-400 transform -translate-x-1/2 z-10"></div>
+                                <!-- La barre est à gauche du centre (baisse de temps = vert) -->
+                                <div class="absolute left-1/3 w-1/6 bg-edf-green h-1.5 rounded-l-full"></div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="p-5 bg-slate-50/80 border-t border-slate-100">
+                        <label class="block text-sm font-semibold text-slate-700 mb-3 flex justify-between">
+                            Votre niveau de conviction : <span id="val-q2" class="text-slate-500">0 min</span>
+                        </label>
+                        <input type="range" min="-6" max="6" value="0" step="1" class="mb-2" id="slider-q2" oninput="updateValueQ2(this.value)">
+                        <div class="flex justify-between text-[10px] text-slate-400 mb-4 font-medium px-1">
+                            <span>-6 min (Baisse)</span>
+                            <span>0</span>
+                            <span>+6 min (Hausse)</span>
+                        </div>
+                        
+                        <div class="flex items-center gap-3 mb-5 bg-white p-2 rounded border border-slate-200">
+                            <i class="ph-fill ph-lightning text-edf-orange text-xl"></i>
+                            <div class="flex-1">
+                                <span class="text-xs text-slate-500 block">Engager des WattCoins</span>
+                            </div>
+                            <input type="number" value="15" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q2">
+                        </div>
+
+                        <button onclick="submitPrediction(this, 'q2', 'slider-min')" class="w-full py-3 bg-edf-blue text-white rounded-lg font-semibold hover:bg-edf-dark transition-colors flex justify-center items-center gap-2">
+                            Partager mon signal <i class="ph-bold ph-paper-plane-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Carte 3 : Choix Multiples -->
+                <div class="bg-white rounded-xl shadow-sm border border-slate-200 overflow-hidden flex flex-col hover:border-edf-cyan/50 transition-colors border-t-4 border-t-edf-orange">
+                    <div class="p-5 border-b border-slate-100 flex-1">
+                        <div class="flex justify-between items-start mb-4">
+                            <span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-slate-600 rounded border border-slate-200 uppercase tracking-wider">VENTE ADDITIONNELLE</span>
+                            <span class="text-xs text-red-500 font-bold flex items-center gap-1">
+                                <i class="ph-bold ph-warning-circle"></i> Clôture ce soir
+                            </span>
+                        </div>
+                        <h4 class="font-bold text-slate-800 text-lg leading-snug mb-3">Quel second contrat vendu à un client déjà équipé connaîtra la plus forte progression ce mois-ci ?</h4>
+                        <p class="text-sm text-slate-500 mb-5">Selon les signaux terrain, quelle offre additionnelle semble bénéficier du meilleur momentum commercial ce mois-ci ?</p>
+                        
+                        <!-- Mini Consensus -->
+                        <div class="bg-slate-50 p-3 rounded-lg border border-slate-100 text-xs">
+                            <div class="flex justify-between mb-1"><span class="text-slate-600">Dépannage</span><span class="font-bold">34%</span></div>
+                            <div class="w-full bg-slate-200 rounded-full h-1 mb-2"><div class="bg-edf-blue h-1 rounded-full" style="width: 34%"></div></div>
+                            <div class="flex justify-between mb-1"><span class="text-slate-600">Contrat gaz</span><span class="font-bold">29%</span></div>
+                            <div class="w-full bg-slate-200 rounded-full h-1"><div class="bg-slate-400 h-1 rounded-full" style="width: 29%"></div></div>
+                        </div>
+                    </div>
+                    <div class="p-5 bg-slate-50/80 border-t border-slate-100">
+                        <p class="block text-sm font-semibold text-slate-700 mb-3">Votre niveau de conviction :</p>
+                        
+                        <!-- Options radio custom -->
+                        <div class="space-y-2 mb-5">
+                            <label class="block relative cursor-pointer group">
+                                <input type="radio" name="choice-q3" value="Contrat gaz" class="sr-only radio-custom">
+                                <div class="flex items-center p-2.5 border border-slate-200 rounded-lg bg-white group-hover:bg-slate-50 transition-colors">
+                                    <div class="w-4 h-4 rounded-full border-2 border-slate-300 mr-3 radio-circle flex items-center justify-center"></div>
+                                    <span class="text-sm font-medium text-slate-700">Contrat gaz</span>
+                                </div>
+                            </label>
+                            <label class="block relative cursor-pointer group">
+                                <input type="radio" name="choice-q3" value="Offre verte" class="sr-only radio-custom">
+                                <div class="flex items-center p-2.5 border border-slate-200 rounded-lg bg-white group-hover:bg-slate-50 transition-colors">
+                                    <div class="w-4 h-4 rounded-full border-2 border-slate-300 mr-3 radio-circle flex items-center justify-center"></div>
+                                    <span class="text-sm font-medium text-slate-700">Offre verte</span>
+                                </div>
+                            </label>
+                            <label class="block relative cursor-pointer group">
+                                <input type="radio" name="choice-q3" value="Service dépannage" class="sr-only radio-custom">
+                                <div class="flex items-center p-2.5 border border-slate-200 rounded-lg bg-white group-hover:bg-slate-50 transition-colors">
+                                    <div class="w-4 h-4 rounded-full border-2 border-slate-300 mr-3 radio-circle flex items-center justify-center"></div>
+                                    <span class="text-sm font-medium text-slate-700">Service dépannage</span>
+                                </div>
+                            </label>
+                            <label class="block relative cursor-pointer group">
+                                <input type="radio" name="choice-q3" value="Option tarifaire" class="sr-only radio-custom">
+                                <div class="flex items-center p-2.5 border border-slate-200 rounded-lg bg-white group-hover:bg-slate-50 transition-colors">
+                                    <div class="w-4 h-4 rounded-full border-2 border-slate-300 mr-3 radio-circle flex items-center justify-center"></div>
+                                    <span class="text-sm font-medium text-slate-700">Option tarifaire spécifique</span>
+                                </div>
+                            </label>
+                        </div>
+                        
+                        <div class="flex items-center gap-3 mb-5 bg-white p-2 rounded border border-slate-200">
+                            <i class="ph-fill ph-lightning text-edf-orange text-xl"></i>
+                            <div class="flex-1">
+                                <span class="text-xs text-slate-500 block">Engager des WattCoins</span>
+                            </div>
+                            <input type="number" value="25" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q3">
+                        </div>
+
+                        <button onclick="submitPrediction(this, 'q3', 'radio')" class="w-full py-3 bg-edf-blue text-white rounded-lg font-semibold hover:bg-edf-dark transition-colors flex justify-center items-center gap-2">
+                            Partager mon signal <i class="ph-bold ph-paper-plane-right"></i>
+                        </button>
+                    </div>
+                </div>
+
+            </div>
+
+            <!-- SECTION RÉSERVE (Autres signaux à venir) -->
+            <div class="mt-12">
+                <h3 class="text-lg font-bold text-slate-800 mb-4 flex items-center gap-2">
+                    <i class="ph-bold ph-hourglass text-slate-400"></i> À venir (Prochains signaux)
+                </h3>
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+                    <!-- Mini card 1 -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 opacity-70">
+                        <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-2 block">Résiliation</span>
+                        <p class="text-sm font-medium text-slate-700 leading-snug">Quel % de clients exposés à la concurrence demandera une résiliation dans les 6 semaines ?</p>
+                    </div>
+                    <!-- Mini card 2 -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 opacity-70">
+                        <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-2 block">IA Conseiller</span>
+                        <p class="text-sm font-medium text-slate-700 leading-snug">Quel gain moyen de temps l’assistant IA apportera-t-il sur un traitement standard ?</p>
+                    </div>
+                    <!-- Mini card 3 -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 opacity-70">
+                        <span class="text-[9px] font-bold text-slate-500 uppercase tracking-wider mb-2 block">Offre Tempo</span>
+                        <p class="text-sm font-medium text-slate-700 leading-snug">Quel % de clients comprendra les conditions d’usage sans solliciter le SC ?</p>
+                    </div>
+                    <!-- Mini card 4 -->
+                    <div class="bg-slate-50 border border-slate-200 rounded-lg p-4 opacity-70 flex items-center justify-center">
+                        <button class="text-sm font-medium text-edf-blue hover:underline">Voir les 6 autres sujets</button>
+                    </div>
+                </div>
+            </div>
+
+            <!-- SECTION ATELIERS DE DÉCODAGE (C5) -->
+            <div class="mt-12 pt-8 border-t border-slate-200">
+                <div class="flex items-center gap-3 mb-6">
+                    <div class="bg-edf-cyan/10 p-2.5 rounded-lg text-edf-cyan border border-edf-cyan/20">
+                        <i class="ph-fill ph-users-three text-2xl"></i>
+                    </div>
+                    <div>
+                        <h3 class="text-2xl font-bold text-slate-800">Ateliers de décodage</h3>
+                        <p class="text-slate-500">Quand un signal franchit un seuil d’alerte, il n’entraîne pas une décision automatique.</p>
+                    </div>
+                </div>
+
+                <div class="bg-white border border-slate-200 rounded-xl p-0 shadow-sm flex flex-col lg:flex-row overflow-hidden">
+                    
+                    <!-- Règle de déclenchement -->
+                    <div class="bg-slate-50 p-6 lg:w-1/3 border-b lg:border-b-0 lg:border-r border-slate-200">
+                        <h4 class="font-bold text-slate-800 mb-4 text-sm flex items-center gap-2">
+                            <i class="ph-bold ph-gear-six"></i> Règle de déclenchement
+                        </h4>
+                        <p class="text-xs text-slate-600 mb-3">Un atelier de décodage s’ouvre si :</p>
+                        <ul class="space-y-2">
+                            <li class="flex items-start gap-2 text-xs text-slate-700">
+                                <i class="ph-fill ph-check-circle text-edf-green mt-0.5"></i> La participation minimale est atteinte
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-slate-700">
+                                <i class="ph-fill ph-check-circle text-edf-green mt-0.5"></i> Le niveau de conviction moyen est élevé
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-slate-700">
+                                <i class="ph-fill ph-check-circle text-edf-green mt-0.5"></i> Le signal dépasse le seuil défini
+                            </li>
+                            <li class="flex items-start gap-2 text-xs text-slate-700">
+                                <i class="ph-fill ph-check-circle text-edf-green mt-0.5"></i> Le sujet est validé prioritaire par le métier
+                            </li>
+                        </ul>
+                    </div>
+
+                    <!-- Cas pratique ouvert -->
+                    <div class="p-6 lg:w-2/3 flex flex-col justify-center">
+                        <div class="flex items-center gap-2 text-edf-orange font-bold text-xs mb-3 uppercase tracking-wide">
+                            <i class="ph-bold ph-warning"></i> Signal fort détecté
+                        </div>
+                        <h4 class="text-xl font-bold text-slate-800 mb-3">Baisse de satisfaction post-déménagement</h4>
+                        <p class="text-slate-600 mb-5 text-sm leading-relaxed">
+                            L'outil a capté une forte intuition terrain alertant sur un risque lié au nouveau process de déménagement. Il ouvre cet atelier court pour <strong>comprendre ce que le terrain a perçu</strong>, identifier les causes possibles et proposer des ajustements.
+                        </p>
+                        
+                        <div class="bg-edf-blue/5 border border-edf-blue/10 p-4 rounded-lg mb-6">
+                            <p class="text-edf-blue font-semibold text-center italic">
+                                "L’Oracle détecte. L’atelier décode. La décision reste humaine."
+                            </p>
+                        </div>
+
+                        <div class="flex flex-col sm:flex-row items-center gap-4">
+                            <button onclick="openTeamsModal()" class="w-full sm:w-auto px-6 py-2.5 bg-edf-blue text-white font-semibold rounded-lg hover:bg-edf-dark transition-colors flex items-center justify-center gap-2">
+                                <i class="ph-bold ph-video-camera"></i> Rejoindre l'atelier Teams
+                            </button>
+                            <span class="text-xs text-slate-500 font-medium"><i class="ph-bold ph-users"></i> 12 contributeurs impliqués</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Footer espace -->
+            <div class="h-12"></div>
+        </div>
+    </main>
+
+    <!-- Modal Teams (Cachée par défaut) -->
+    <div id="teams-modal" class="fixed inset-0 bg-slate-900/50 z-50 hidden flex items-center justify-center backdrop-blur-sm transition-opacity">
+        <div class="bg-white rounded-xl shadow-2xl p-6 max-w-sm w-full mx-4 transform scale-95 transition-transform duration-200" id="teams-modal-content">
+            <div class="flex justify-between items-start mb-4">
+                <div class="flex items-center gap-3">
+                    <div class="bg-[#464EB8] p-2 rounded-lg">
+                        <i class="ph-fill ph-video-camera text-white text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-slate-800">Microsoft Teams</h3>
+                </div>
+                <button onclick="closeTeamsModal()" class="text-slate-400 hover:text-slate-600 transition-colors"><i class="ph-bold ph-x text-xl"></i></button>
+            </div>
+            <p class="text-slate-600 text-sm mb-6">Comment souhaitez-vous rejoindre l'atelier de décodage ?</p>
+            <div class="space-y-3">
+                <button onclick="closeTeamsModal(); showToast('Ouverture de Teams Bureau...', 'info')" class="w-full py-2.5 px-4 bg-[#464EB8] text-white rounded-lg font-medium text-sm hover:bg-[#3b4198] transition-colors flex items-center justify-center gap-2 shadow-sm">
+                    <i class="ph-bold ph-app-window"></i> Ouvrir l'application de bureau
+                </button>
+                <button onclick="closeTeamsModal(); showToast('Ouverture de Teams Web...', 'info')" class="w-full py-2.5 px-4 bg-slate-100 text-slate-700 rounded-lg font-medium text-sm hover:bg-slate-200 transition-colors flex items-center justify-center gap-2">
+                    <i class="ph-bold ph-browser"></i> Continuer sur ce navigateur
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Conteneur Toasts -->
+    <div id="toast-container" class="fixed bottom-6 right-6 z-50 flex flex-col gap-3"></div>
+
+    <script>
+        // Formattage carte 1 (pourcentage)
+        function updateValueQ1(val) {
+            const textEl = document.getElementById('val-q1');
+            textEl.innerText = val + ' %';
+            if (val > 75) textEl.className = "text-edf-green font-bold";
+            else if (val < 25) textEl.className = "text-edf-blue font-bold";
+            else textEl.className = "text-edf-orange font-bold";
+        }
+
+        // Formattage carte 2 (minutes avec signe +/-)
+        function updateValueQ2(val) {
+            const textEl = document.getElementById('val-q2');
+            let displayVal = val + ' min';
+            if (val > 0) displayVal = '+' + val + ' min';
+            
+            textEl.innerText = displayVal;
+            if (val > 2) textEl.className = "text-red-600 font-bold";
+            else if (val < -2) textEl.className = "text-edf-green font-bold";
+            else textEl.className = "text-slate-600 font-bold";
+        }
+
+        // Fonction pour animer la déduction des WattCoins
+        function animateCoins(start, end, duration) {
+            let current = start;
+            const range = start - end;
+            const stepTime = Math.max(Math.abs(Math.floor(duration / range)), 20); // Minimum 20ms par tick
+            const obj = document.getElementById('user-coins');
+            
+            const timer = setInterval(() => {
+                current -= 1;
+                obj.innerText = current.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+                // Effet visuel pendant la baisse
+                obj.classList.add('text-red-400');
+                
+                if (current <= end) {
+                    clearInterval(timer);
+                    obj.innerText = end.toString().replace(/\B(?=(\d{3})+(?!\d))/g, " ");
+                    obj.classList.remove('text-red-400');
+                    obj.classList.add('text-edf-orange'); // Retour à la couleur normale
+                    setTimeout(() => obj.classList.remove('text-edf-orange'), 300);
+                }
+            }, stepTime);
+        }
+
+        // Fonction unifiée pour soumettre
+        function submitPrediction(btn, id, type) {
+            let probaLabel = '';
+            
+            // Récupérer la valeur selon le type d'input
+            if (type === 'slider') {
+                probaLabel = document.getElementById('slider-' + id).value + '%';
+            } else if (type === 'slider-min') {
+                let val = document.getElementById('slider-' + id).value;
+                probaLabel = (val > 0 ? '+' : '') + val + ' min';
+            } else if (type === 'radio') {
+                const checked = document.querySelector(`input[name="choice-${id}"]:checked`);
+                if (!checked) {
+                    showToast("Veuillez sélectionner une option avant de valider.", "error");
+                    return;
+                }
+                probaLabel = checked.value;
+            }
+
+            const miseInput = document.getElementById('mise-' + id);
+            const mise = parseInt(miseInput.value);
+            
+            // Animation du bouton
+            const originalText = btn.innerHTML;
+            btn.innerHTML = '<i class="ph-bold ph-spinner animate-spin"></i> Partage en cours...';
+            btn.disabled = true;
+            btn.classList.add('opacity-80', 'cursor-not-allowed');
+
+            setTimeout(() => {
+                // Rétablir le bouton en mode "Succès"
+                btn.innerHTML = '<i class="ph-fill ph-check-circle"></i> Signal partagé';
+                btn.classList.remove('bg-edf-blue', 'hover:bg-edf-dark');
+                btn.classList.add('bg-edf-green', 'hover:bg-green-700');
+                
+                // Mettre à jour les WattCoins avec l'animation
+                let currentCoinsStr = document.getElementById('user-coins').innerText.replace(/\s/g, '');
+                let currentCoins = parseInt(currentCoinsStr);
+                
+                if (mise > 0 && mise <= currentCoins) {
+                    let newCoins = currentCoins - mise;
+                    animateCoins(currentCoins, newCoins, 800); // 800ms d'animation
+                }
+
+                showToast(`Signal pris en compte (${probaLabel}). -${mise} WattCoins.`, "success");
+
+            }, 800);
+        }
+
+        // Gestion de la modale Teams
+        function openTeamsModal() {
+            const modal = document.getElementById('teams-modal');
+            const content = document.getElementById('teams-modal-content');
+            modal.classList.remove('hidden');
+            // Petit délai pour permettre à la transition CSS de s'exécuter
+            setTimeout(() => {
+                content.classList.remove('scale-95');
+                content.classList.add('scale-100');
+            }, 10);
+        }
+
+        function closeTeamsModal() {
+            const modal = document.getElementById('teams-modal');
+            const content = document.getElementById('teams-modal-content');
+            content.classList.remove('scale-100');
+            content.classList.add('scale-95');
+            setTimeout(() => {
+                modal.classList.add('hidden');
+            }, 200); // Correspond à la durée de la transition duration-200
+        }
+
+        // Système de notification (Toasts)
+        function showToast(message, type = "success") {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            
+            toast.className = `toast-enter flex items-center gap-3 px-4 py-3 rounded-lg shadow-lg text-white text-sm font-medium border max-w-sm`;
+            
+            if (type === "success") {
+                toast.classList.add("bg-edf-green", "border-white/20");
+                toast.innerHTML = `<i class="ph-fill ph-check-circle text-xl"></i> <div>${message}</div>`;
+            } else if (type === "info") {
+                toast.classList.add("bg-edf-blue", "border-white/20");
+                toast.innerHTML = `<i class="ph-fill ph-info text-xl"></i> <div>${message}</div>`;
+            } else {
+                toast.classList.add("bg-red-600", "border-white/20");
+                toast.innerHTML = `<i class="ph-fill ph-warning-circle text-xl"></i> <div>${message}</div>`;
+            }
+
+            container.appendChild(toast);
+
+            setTimeout(() => {
+                toast.style.opacity = '0';
+                toast.style.transform = 'translateY(10px)';
+                toast.style.transition = 'all 0.3s ease';
+                setTimeout(() => toast.remove(), 300);
+            }, 4000);
+        }
+    </script>
+</body>
+</html>
