@@ -104,7 +104,7 @@
                 </div>
             </div>
             <!-- Bouton fermer mobile -->
-            <button onclick="toggleMenu()" class="md:hidden text-white/70 hover:text-white">
+            <button type="button" aria-label="Fermer le menu" onclick="toggleMenu()" class="md:hidden text-white/70 hover:text-white">
                 <i class="ph-bold ph-x text-2xl"></i>
             </button>
         </div>
@@ -190,7 +190,7 @@
                     <i class="ph-fill ph-lightning text-edf-orange"></i>
                     <span id="mobile-user-coins">1 450</span>
                 </div>
-                <button onclick="toggleMenu()" class="text-2xl focus:outline-none p-1"><i class="ph ph-list"></i></button>
+                <button type="button" aria-label="Ouvrir le menu" onclick="toggleMenu()" class="text-2xl p-1"><i class="ph ph-list"></i></button>
             </div>
         </div>
 
@@ -218,7 +218,7 @@
                     <h3 class="text-2xl font-bold text-slate-800 flex items-center gap-2">
                         <i class="ph-bold ph-broadcast text-edf-orange"></i> Signaux ouverts
                     </h3>
-                    <p class="text-slate-500 mt-1">3 sujets où l’intuition terrain peut éclairer la décision.</p>
+                    <p class="text-slate-600 mt-1">3 sujets où l’intuition terrain peut éclairer la décision.</p>
                 </div>
             </div>
 
@@ -230,7 +230,7 @@
                     <div class="p-5 border-b border-slate-100 flex-1">
                         <div class="flex justify-between items-start mb-4">
                             <span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-slate-600 rounded border border-slate-200 uppercase tracking-wider">OFFRES BtoC</span>
-                            <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
+                            <span class="text-xs text-slate-500 font-medium flex items-center gap-1">
                                 <i class="ph ph-clock"></i> J-10
                             </span>
                         </div>
@@ -260,14 +260,14 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-3 flex justify-between">
                             Votre niveau de conviction : <span id="val-q1" class="text-edf-orange">50 %</span>
                         </label>
-                        <input type="range" min="0" max="100" value="50" class="mb-5" id="slider-q1" oninput="updateValueQ1(this.value)">
+                        <input type="range" min="0" max="100" value="50" class="mb-5" id="slider-q1" aria-label="Votre estimation pour la première question, en pourcentage" oninput="updateValueQ1(this.value)">
                         
                         <div class="flex items-center gap-3 mb-5 bg-white p-2 rounded border border-slate-200">
                             <i class="ph-fill ph-lightning text-edf-orange text-xl"></i>
                             <div class="flex-1">
                                 <span class="text-xs text-slate-500 block">Engager des WattCoins</span>
                             </div>
-                            <input type="number" value="10" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q1">
+                            <input type="number" value="10" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q1" aria-label="Votre mise pour la première question">
                         </div>
 
                         <button onclick="submitPrediction(this, 'q1', 'slider', 38)" class="w-full py-3 bg-edf-blue text-white rounded-lg font-semibold hover:bg-edf-dark transition-colors flex justify-center items-center gap-2">
@@ -281,7 +281,7 @@
                     <div class="p-5 border-b border-slate-100 flex-1">
                         <div class="flex justify-between items-start mb-4">
                             <span class="text-[10px] font-bold px-2 py-1 bg-slate-100 text-slate-600 rounded border border-slate-200 uppercase tracking-wider">PARCOURS CLIENT</span>
-                            <span class="text-xs text-slate-400 font-medium flex items-center gap-1">
+                            <span class="text-xs text-slate-500 font-medium flex items-center gap-1">
                                 <i class="ph ph-clock"></i> J-7
                             </span>
                         </div>
@@ -310,8 +310,8 @@
                         <label class="block text-sm font-semibold text-slate-700 mb-3 flex justify-between">
                             Votre niveau de conviction : <span id="val-q2" class="text-slate-500">0 min</span>
                         </label>
-                        <input type="range" min="-6" max="6" value="0" step="1" class="mb-2" id="slider-q2" oninput="updateValueQ2(this.value)">
-                        <div class="flex justify-between text-[10px] text-slate-400 mb-4 font-medium px-1">
+                        <input type="range" min="-6" max="6" value="0" step="1" class="mb-2" id="slider-q2" aria-label="Votre estimation pour la deuxième question" oninput="updateValueQ2(this.value)">
+                        <div class="flex justify-between text-[10px] text-slate-500 mb-4 font-medium px-1">
                             <span>-6 min (Baisse)</span>
                             <span>0</span>
                             <span>+6 min (Hausse)</span>
@@ -322,7 +322,7 @@
                             <div class="flex-1">
                                 <span class="text-xs text-slate-500 block">Engager des WattCoins</span>
                             </div>
-                            <input type="number" value="15" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q2">
+                            <input type="number" value="15" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q2" aria-label="Votre mise pour la deuxième question">
                         </div>
 
                         <button onclick="submitPrediction(this, 'q2', 'slider-min', -2)" class="w-full py-3 bg-edf-blue text-white rounded-lg font-semibold hover:bg-edf-dark transition-colors flex justify-center items-center gap-2">
@@ -396,7 +396,7 @@
                             <div class="flex-1">
                                 <span class="text-xs text-slate-500 block">Engager des WattCoins</span>
                             </div>
-                            <input type="number" value="25" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q3">
+                            <input type="number" value="25" min="1" class="w-20 px-2 py-1.5 text-sm font-bold border border-slate-300 rounded focus:outline-none focus:border-edf-blue bg-slate-50 text-center" id="mise-q3" aria-label="Votre mise pour la troisième question">
                         </div>
 
                         <button onclick="submitPrediction(this, 'q3', 'radio', 'Service dépannage')" class="w-full py-3 bg-edf-blue text-white rounded-lg font-semibold hover:bg-edf-dark transition-colors flex justify-center items-center gap-2">
@@ -500,7 +500,7 @@
                     </div>
                     <h3 class="text-lg font-bold text-slate-800">Microsoft Teams</h3>
                 </div>
-                <button onclick="closeTeamsModal()" class="text-slate-400 hover:text-slate-600 transition-colors"><i class="ph-bold ph-x text-xl"></i></button>
+                <button type="button" aria-label="Fermer la fenêtre" onclick="closeTeamsModal()" class="text-slate-500 hover:text-slate-600 transition-colors"><i class="ph-bold ph-x text-xl"></i></button>
             </div>
             <p class="text-slate-600 text-sm mb-6">Comment souhaitez-vous rejoindre l'atelier de décodage ?</p>
             <div class="space-y-3">
@@ -524,12 +524,12 @@
                 </div>
                 <h3 id="feedback-title" class="text-xl font-bold text-edf-dark">Signal partagé !</h3>
                 <p id="feedback-subtitle" class="text-sm text-slate-500 mt-1">Merci pour votre contribution indépendante.</p>
-                <button onclick="closeFeedbackModal()" class="absolute top-4 right-4 text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-xl"></i></button>
+                <button type="button" aria-label="Fermer la fenêtre" onclick="closeFeedbackModal()" class="absolute top-4 right-4 text-slate-500 hover:text-slate-600"><i class="ph-bold ph-x text-xl"></i></button>
             </div>
             <!-- Contenu Statistique -->
             <div class="p-6 space-y-5">
                 <div>
-                    <h4 class="text-xs font-bold text-slate-400 uppercase tracking-wider mb-3"><i class="ph-fill ph-medal text-edf-orange"></i> Reconnaissance collective</h4>
+                    <h4 class="text-xs font-bold text-slate-500 uppercase tracking-wider mb-3"><i class="ph-fill ph-medal text-edf-orange"></i> Reconnaissance collective</h4>
                     
                     <!-- Bloc Ecart Mediane -->
                     <div class="bg-slate-50 rounded-xl p-4 border border-slate-100 mb-3 flex items-center justify-between">
@@ -576,7 +576,7 @@
                         <p class="text-xs text-slate-500">Historique de vos signaux partagés</p>
                     </div>
                 </div>
-                <button onclick="closeContributionsModal()" class="text-slate-400 hover:text-slate-600"><i class="ph-bold ph-x text-xl"></i></button>
+                <button type="button" aria-label="Fermer la fenêtre" onclick="closeContributionsModal()" class="text-slate-500 hover:text-slate-600"><i class="ph-bold ph-x text-xl"></i></button>
             </div>
             
             <!-- Contenu Liste -->
