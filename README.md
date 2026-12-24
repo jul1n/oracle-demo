@@ -5,3 +5,7 @@ Prototype statique. Données, connexion, historiques et unités de gamification 
 Site : https://jul1n.github.io/oracle-demo/
 
 Déploiement automatique par GitHub Actions à chaque envoi sur main.
+
+## Licence
+
+Le code est sous [licence MIT](LICENSE). Les noms et marques cités appartiennent à leurs propriétaires et en sont exclus.
