@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>L’Oracle, prototype : déposez un signal, le terrain monte</title>
+<meta name="description" content="Prototype de collecte et de lecture de signaux de terrain, avec des données entièrement simulées. Plantez un signal sur une vraie carte en relief et voyez les sommets apparaître.">
+<meta name="theme-color" content="#e3e9e8">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="canonical" href="https://jul1n.github.io/oracle-demo/decouvrir/">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="fr_FR">
+<meta property="og:title" content="L’Oracle, prototype : déposez un signal, le terrain monte">
+<meta property="og:description" content="Une vraie carte ancienne en relief, où des signaux simulés se rejoignent en sommets. Prototype.">
+<meta property="og:url" content="https://jul1n.github.io/oracle-demo/decouvrir/">
+<meta property="og:image" content="https://jul1n.github.io/oracle-demo/decouvrir/partage.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="Carte de l’état-major de la chaîne des Puys en relief 3D, avec des sommets rouges faits de signaux simulés">
+<meta name="twitter:card" content="summary_large_image">
+<script>try{if(localStorage.getItem("oracle-decouvrir-theme")==="sombre")document.documentElement.dataset.theme="sombre"}catch(e){}</script>
+<link rel="stylesheet" href="style.css">
+<script src="page.js" type="module"></script>
+</head>
+<body>
+<a class="passer" href="#vote">Aller à la suite de la page</a>
+<header>
+  <strong>L’Oracle</strong>
+  <a href="../"><span class="long">Ouvrir le </span>prototype</a>
+  <button type="button" id="theme" hidden>Thème sombre</button>
+</header>
+<main>
+<section class="feuille" id="feuille">
+  <div class="scene" id="scene">
+    <img id="carte" src="carte.webp" width="1920" height="1280" alt="Carte de l’état-major de la chaîne des Puys, avec le puy de Dôme, gravée au XIXe siècle">
+    <div id="etiquettes"></div>
+  </div>
+  <div class="titre">
+    <h1>Plantez un signal, le terrain monte.</h1>
+    <p>Prototype. En noir, une vraie carte. <span class="rouge">En rouge, des signaux simulés.</span></p>
+  </div>
+  <p id="sans3d" hidden>Le relief demande WebGL, absent ici. La carte et les textes restent lisibles.</p>
+  <div class="regie" id="regie" data-3d hidden>
+    <p id="message" role="status">Touchez la carte pour planter un signal. Glissez pour la tourner.</p>
+    <form id="depot">
+      <label class="choix"><span>Thème</span><select id="sujet"><option value="parcours">Parcours client</option><option value="satisfaction">Satisfaction</option><option value="offres">Offres</option><option value="vente">Vente</option><option value="concurrence">Concurrence</option></select></label>
+      <div class="reglage"><label for="intensite">Conviction</label><output id="v-intensite" for="intensite">70 %</output><input type="range" id="intensite" min="10" max="100" step="5" value="70"></div>
+      <button class="plein" id="deposer">Planter mon signal</button>
+    </form>
+    <div class="temps">
+      <div class="reglage"><label for="temps">Semaine</label><output id="v-temps" for="temps">4/8</output><input type="range" id="temps" min="1" max="8" value="4"></div>
+      <button type="button" id="jouer">Avancer</button>
+    </div>
+    <div class="vues">
+      <button type="button" id="fond" aria-pressed="false">Courbes</button>
+      <button type="button" id="gauche" aria-label="Tourner la carte vers la gauche">↺</button><button type="button" id="droite" aria-label="Tourner la carte vers la droite">↻</button>
+      <button type="button" id="effacer" hidden>Effacer</button>
+    </div>
+  </div>
+</section>
+
+<section class="parcours" id="recit" aria-label="Comment naît un sommet">
+  <div class="etape"><div class="note"><h2>D’abord, une vraie feuille</h2><p>La chaîne des Puys, en Auvergne, sur la carte de l’état-major dressée entre 1820 et 1866. Les hachures y dessinaient déjà les pentes.</p></div></div>
+  <div class="etape"><div class="note"><h2>Puis son vrai relief</h2><p>Les altitudes mesurées par l’IGN soulèvent la gravure. Le puy de Dôme domine 9 kilomètres de volcans. La hauteur est accentuée environ une fois et demie.</p></div></div>
+  <div class="etape longue"><div class="note"><h2>Une plaine se met à monter</h2><p>Semaine après semaine, neuf signaux inventés parlent de déménagements. Chacun pèse peu. Ensemble, ils dépassent les volcans voisins.</p><p class="compteur" aria-hidden="true">Semaine <b id="compteur">1</b></p></div></div>
+  <div class="etape"><div class="note"><h2>La coupe montre qui pèse</h2><p>En gris, le sol réel. En rouge, ce que les convictions ajoutent. Plus deux signaux sont proches, plus ils se renforcent.</p></div></div>
+</section>
+
+<section class="plein-papier" id="vote">
+  <h2>À vous de répondre, sans voir les autres</h2>
+  <p class="question">« Quel pourcentage de clients risque de ne pas comprendre clairement la prochaine évolution tarifaire dans les 30 jours suivant son lancement ? »</p>
+  <div class="bande" id="bande">
+    <img src="carte.webp" width="1920" height="1280" alt="" loading="lazy">
+    <span class="repere autres" id="autres" hidden><b>38 %</b>les autres</span>
+    <span class="repere moi" id="moi" aria-hidden="true"><b>50 %</b>vous</span>
+    <input type="range" id="estimation" min="0" max="100" value="50" aria-label="Votre estimation, en pourcentage" data-js>
+  </div>
+  <div class="reponse"><button type="button" class="plein" id="partager" data-js>Partager ma réponse</button><p id="retour" role="status">Glissez le repère sur la carte. La réponse des autres reste dans le flou, comme dans le prototype.</p></div>
+  <p class="petit">Question reprise du prototype. La réponse collective y est écrite d’avance : personne n’a voté.</p>
+</section>
+
+<section class="parcours" id="atelier" aria-label="Quand un sommet ouvre un atelier">
+  <div class="etape"><div class="note"><h2>Un sommet ne décide rien</h2><p>Dans le prototype, un sujet qui franchit le seuil peut ouvrir un atelier pour comprendre. Il faut quatre conditions : assez de participants, une conviction moyenne élevée, un signal au-dessus du seuil, un sujet jugé prioritaire par le métier.</p></div></div>
+  <div class="etape"><div class="note"><h2>Placez le seuil</h2><p>Le trait noir suit la hauteur demandée sur chaque pente.</p>
+    <div class="reglage" data-3d hidden><label for="seuil">Seuil d’alerte</label><output id="v-seuil" for="seuil">3,0</output><input type="range" id="seuil" min="1" max="6" step="0.1" value="3" aria-valuetext="3,0"></div>
+    <p id="bilan" role="status"></p><p class="petit">Le prototype ne chiffre pas ses conditions. Ici, 5 signaux et 55 % de conviction sont des exemples.</p></div></div>
+  <div class="etape"><div class="note"><h2>À vous de juger</h2><p>Les trois premières conditions se calculent. La dernière revient au métier.</p><button type="button" class="plein" id="juger" data-3d hidden>Juger ce sujet prioritaire</button><p id="jugement" role="status"></p></div></div>
+  <div class="etape"><div class="note"><h2>Puis on replie la carte</h2><p>L’atelier cherche ce que le terrain a perçu et propose des ajustements. Aucune décision ne part toute seule.</p></div></div>
+</section>
+
+<section class="fin">
+  <h2>Un prototype, rien de plus</h2>
+  <ul>
+    <li>Questions, réponses, profil, historique et jetons sont fictifs.</li>
+    <li>Rien n’est enregistré ni envoyé. Vos signaux disparaissent quand vous fermez la page.</li>
+    <li>La carte en relief n’existe que sur cette page. Le prototype présente des fiches et des jauges.</li>
+    <li>Cette page ne parle au nom d’aucune entreprise. Les noms et marques cités dans le prototype appartiennent à leurs propriétaires.</li>
+  </ul>
+  <p class="liens"><a class="plein bouton" href="../">Ouvrir le prototype</a><a href="https://github.com/jul1n/oracle-demo">Voir le code sur GitHub</a></p>
+  <p class="petit">Fond : <a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_SCAN-EM-40K">Carte de l’état-major (1820-1866)</a>, IGN, recadrée et éclaircie. Relief : <a href="https://cartes.gouv.fr/rechercher-une-donnee/dataset/IGNF_RGE-ALTI">RGE ALTI</a>, IGN. Les deux sous <a href="https://www.etalab.gouv.fr/wp-content/uploads/2018/11/open-licence.pdf">Licence Ouverte</a>. 3D : <a href="vendor/three-LICENSE.txt">Three.js</a>. Code de la page sous licence MIT.</p>
+</section>
+</main>
+<section class="fiche" id="fiche" aria-labelledby="fiche-titre" hidden>
+  <div class="fiche-tete"><h2 id="fiche-titre" tabindex="-1">Sommet</h2><button type="button" id="fermer">Fermer</button></div>
+  <ul class="regles">
+    <li id="c1"><i></i><span></span></li><li id="c2"><i></i><span></span></li><li id="c3"><i></i><span></span></li>
+    <li><label><input type="checkbox" id="metier"> Le métier juge le sujet prioritaire (à vous de décider)</label></li>
+  </ul>
+  <p id="verdict" role="status"></p>
+  <h3>Signaux simulés de ce sommet</h3>
+  <ul id="contenu"></ul>
+</section>
+</body>
+</html>
